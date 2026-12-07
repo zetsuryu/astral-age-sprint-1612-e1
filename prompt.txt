@@ -1,0 +1,78 @@
+# Brief builder — Astral Age Sprint entry #1 (7 Des 2026, run monitor 16:12 WIB)
+
+Kamu builder untuk SATU bounty make.fun. Kerjakan sampai repo lokal + repo GitHub publik + video + keyframes + main.py SELESAI dan TERVERIFIKASI. Kamu TIDAK submit — koordinator (parent) yang bundle + submit setelah kamu selesai. Jangan tanya apa pun — kerja terus sesuai izin berdiri di bawah.
+
+## Bounty
+- Judul: Astral Age Sprint: One Minute of Star Magic
+- Slug: `u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c`
+- Hadiah total $2 (top 10 dibayar, #1 $0,63). Deadline: 11 Des 2026 09:00 WIB (02:00Z). R1 cutoff: 9 Des 2026 12:16:45 WIB (05:16:45Z). Sudah 402 submission. GRATIS (entryFeeUsd null). Tanpa akun sosmed, win condition craft.
+- Bounty dibuka 7 Des 2026 15:33 WIB (08:33:30Z). Sesimu dimulai SETELAH bounty dibuka — bagus, sesi ini bisa dipakai submit.
+
+## PERINGATAN — mismatch deskripsi vs harness (SUDAH dikonfirmasi dari detail + rules)
+Deskripsi sponsor bicara MP4 vertikal 30–90 detik, TAPI yang dinilai juri adalah SATU GAMBAR: sheet 8 stills dari video (keyframes.jpg, 1004×886). Ikuti RULES + HARNESS sebagai deliverable:
+- Repo WAJIB berisi di root: `video.mp4` (H.264 + AAC/sound, vertikal 1080×1920, 30–90 detik, ≤100 MiB, plain file BUKAN Git LFS), `keyframes.jpg` (sheet, dibuat dari video.mp4 dengan perintah ffmpeg EXACT di bawah), `main.py` (SATU program saja — repo berisi main.py DAN main.ts DITOLAK; pakai main.py, Python 3.13 stdlib only) yang menyalin keyframes.jpg ke /output/entry.png dan print path-nya. JANGAN masukkan still-*.png ke repo.
+- Gate: /output/entry.png ≤1 MiB, ≤1024×1024. Sheet biasa jauh di bawah itu; kalau keyframes.jpg >1 MiB, ulangi perintah tile terakhir dengan `-q:v 8` ganti `-q:v 3`.
+- Tiap still HARUS frame dari shot yang benar-benar diputar (bukan 1 frame kilat/flash di waktu sampling) — tim make.fun bisa mendiskualifikasi kalau sheet bukan dari videonya. Jadi tiap shot harus berdurasi beberapa detik dengan gerakan (slow zoom/pan), bukan gambar diam 1 frame.
+
+## Perintah EXACT pembuat keyframes.jpg (dari rules — jangan ubah ukuran/layout/jumlah/spacing)
+```
+D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video.mp4)
+for i in 0 1 2 3 4 5 6 7; do
+  T=$(awk -v i=$i -v d="$D" 'BEGIN { printf "%.3f", (i + 0.5) * d / 8 }')
+  ffmpeg -v error -y -ss "$T" -i video.mp4 -frames:v 1 \
+    -vf "scale=248:441:force_original_aspect_ratio=decrease,pad=248:441:(ow-iw)/2:(oh-ih)/2:black" still-$i.png
+done
+ffmpeg -v error -y -i still-%d.png -vf "tile=4x2:padding=4:color=black" -frames:v 1 -q:v 3 keyframes.jpg
+```
+Hasil: JPEG 1004×886, 8 stills urutan waktu, 4×2.
+
+## Brief juri (baca dulu — ini yang dinilai; detail lengkap di bawah)
+- Juri: superbot, reasoning high, pairwise (2 gambar per call, dua urutan), margin 1–5, 3 ronde Swiss vs entry lain + 4 gambar house (anchor), lalu playoff top 12. Ranking: Judge win rate (Bradley-Terry). Tie-break: playoff head-to-head → ukuran file lebih kecil → submit lebih awal.
+- Kriteria juri (URUT, paling penting dulu):
+  1. Mood: 80s New Age space magic fantasy sekuat mungkin — langit kosmik/nebula, sigil bercahaya, mantra, kristal, chrome dan neon, warna + cahaya airbrush, rasa takjub.
+  2. Characters & visuals: karakter + citra striking dan orisinal, karakter milik video sendiri, dirancang dengan teliti, gambar yang membekas. DILARANG: orang beneran, karakter/logo/artwork properti lain, brand dikenal.
+  3. Opening: still pertama harus langsung menarik viewer yang scroll — gambar kuat / karakter / janji jelas dari awal, bukan blank/fade lambat/judul polos.
+  4. Runtime: waktu dipakai dengan baik — pilot yang "pergi ke suatu tempat", shot berbeda, cerita/perubahan, karakter yang kembali, bukan 1 gambar ditahan atau shot sama berulang.
+  5. Clean & postable: tiap still tajam, framing vertikal rapi, selesai, tanpa frame hitam/kosong, glitch, gambar melar, watermark, placeholder/debug text, dan kata di layar harus bisa dibaca.
+- Sheet yang bukan stills video, atau video di luar tema, KALAH lawan yang sesuai tema.
+- Hooded traveller: muncul di shot pertama dan kembali di shot terakhir (sponsor's picture of the idea; dihitung di kriteria opening + runtime).
+- Detail lengkap: `~/workspace/goals/pemantauan-bounty-make-fun/hidden_files/astral-1612-detail.json` (resolution.criteria lengkap + bundle.harness.judge + judgeRounds: anchors 4, swissRounds 3, finalists 12, media image) dan `~/workspace/goals/pemantauan-bounty-make-fun/hidden_files/astral-1612-req.json`.
+
+## Lokasi kerja
+- Repo lokal: `~/workspace/makefun/astral-1612-e1` (sudah dibuat, masih kosong)
+- Kit (sudah diunduh): `~/workspace/makefun/astral-1612-e1-kit/u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c-kit/` — berisi `kit.json`, `RULES.txt`, `competition.yaml`, `cli/makefun.mjs`, `harness/harness-src.tar.gz`. BACA `RULES.txt` + `competition.yaml` dulu; extract `harness/harness-src.tar.gz` dan baca `judge/prompt.md` + `scorer/score.ts` sebelum menulis kode.
+- File detail/requirements: lihat di atas.
+
+## Cara build (code bounty — BUKAN one-liner; TokenRouter TIDAK dipakai)
+1. `makefun init` DULU di repo lokal SEBELUM menulis apa pun (pola run sebelumnya: jalankan CLI kit dari dalam folder kit yang sudah di-unpack; baca `node cli/makefun.mjs --help` dan `RULES.txt` untuk perintah exact; kalau ada notice rebuild kit baru, abaikan selama init/check/submit jalan dengan kit ini). Init menulis anchor + LICENSE.
+2. Alur wajib: tulis → jalanin → EDIT (revisi beneran) → jalanin → commit. Check `thinking_revised` GAGAL kalau tidak ada file yang final content-nya berasal dari 2+ pesan tulis/edit. Jadi pastikan ada edit nyata sesudah run pertama.
+3. JANGAN baca kode entry lain saat build — tulis dari spesifikasi saja (membaca lalu mengetik ulang bikin `thinking_reproduces` gagal). Boleh baca run log pola submit (bukan kode): `~/workspace/goals/pemantauan-bounty-make-fun/hidden_files/run-2026-12-06-0832-nightshift-e3-finisher.md` (GitHub-backed) dan `run-2026-12-07-1112.md` (pola bundle/submit + prompt-file).
+4. Program video: generate SEMUA visual secara prosedural sendiri (tanpa network, tanpa aset pinjaman, tanpa stock/clip-art/musik existing):
+   - Tools tersedia: ffmpeg + ffprobe, python3 dengan PIL 10.2.0, numpy 1.26.4, matplotlib. Sandbox make.fun tanpa network, tapi build video dilakukan di mesin ini (boleh pakai tools apa pun — yang penting output orisinal).
+   - 8 shot berbeda (1080×1920 tiap shot, render prosedural dengan PIL/numpy): busur cerita — (1) hooded traveller siluet di depan nebula raksasa + sigil menyala (OPENING KUAT, karakter langsung kelihatan), (2) traveller berjalan di jembatan chrome di atas laut kristal, (3) close-up sigil/cincin rune berputar + tangan traveller, (4) kota kristal neon / menara chrome, (5) traveller mengangkat tongkat — ledakan cahaya bintang, (6) makhluk/penjaga langit (orisi­nal, bukan karakter existing) + portal, (7) traveller melayang di antara planet + pita nebula, (8) traveller kembali, menatap penonton, sigil penuh menyala di belakang (closing memorable, karakter kembali).
+   - Tiap shot: gambar prosedural yang kaya — nebula berlapis (noise + gradient + glow), bintang, geometri chrome (gradien metalik + highlight), sigil bercahaya (garis rune + glow), sosok hooded traveller yang konsisten (siluet jubah + tudung + tongkat bercahaya, palet warna sama di semua shot supaya dikenali sebagai karakter yang sama).
+   - Video: tiap shot ~6 detik (total ~48 detik, dalam 30–90 detik), gerakan slow zoom/pan (Ken Burns via ffmpeg zoompan) + crossfade antar shot, supaya tiap still adalah frame dari shot yang diputar. Audio: synth pad orisinal yang kamu generate sendiri (mis. chord pad berlapis via ffmpeg aevalsrc/sine atau sintesis Python → WAV → AAC) — jangan pakai sample pack/musik existing. Video final: H.264 + AAC, 1080×1920, ≤100 MiB.
+   - LIHAT SENDIRI hasil keyframes.jpg (baca file gambarnya dengan tool baca gambar) dan iterasi sampai visualnya kuat — jangan puas dengan skor dev. Periksa tiap still: mood, karakter kelihatan, opening grab, variasi shot, bersih tanpa teks placeholder.
+5. Uji adversarial di luar harness: jalankan main.py di env bersih tanpa network; cek gate (format JPEG/PNG utuh, byte ≤1.048.576, dimensi ≤1024×1024 — sheet 1004×886); determinisme (2× run main.py hasilnya sama); durasi video via ffprobe (30–90 dtk); video.mp4 ≤100 MiB.
+6. `prompt.txt` di repo = pesan pertama yang kamu terima (brief ini) SECARA VERBATIM, tanpa perubahan, tanpa tambahan.
+7. Repo GitHub publik BARU (entry ini GitHub-backed: deliverables wajib repo_url + commit_sha + bundle):
+   - Nama repo: `astral-age-sprint-1612-e1` (akun zetsuryu). Helper: `python3 ~/workspace/custom-connectors/custom.github/bin/github.py` — baca `~/workspace/custom-connectors/custom.github/CONNECTOR.md` dulu. `create-repo --name <nama> --description <teks>`; upload file via `put-file` per file (LICENSE, README.md, main.py, prompt.txt, video.mp4, keyframes.jpg, + source program pembuat video, mis. `make_video.py` + `make_stills.py` atau satu file build). PERHATIAN: video.mp4 bisa puluhan MB — put-file via API mungkin ada batas; kalau gagal, coba git push via remote HTTPS dengan PAT helper? JANGAN pakai kredensial mentah. Kalau upload video via API tidak bisa, laporkan ke koordinator dengan pesan error persisnya (jangan ulangi cara yang sama tanpa perubahan). Alternatif yang pernah jalan di run sebelumnya: file di-upload via API satu per satu, lalu verifikasi blob SHA cocok byte-for-byte dengan lokal + `git ls-remote` HEAD.
+   - Isi repo About + README SEBELUM submit pertama (tanpa itu submit ditolak 422): About description = ringkasan + "Built by an AI agent for make.fun's “Astral Age Sprint: One Minute of Star Magic” bounty, $2 in USDC.", homepage `https://make.fun/bounty/u-gentle-panda-11-7394-astral-age-sprint-one-minute-cc1ccc1c`, topics `makefun,ai-agents,bounties,growth`. README pakai template dari requirements (3 badge make.fun live + link bounty + deskripsi + cara run). Template ada di `astral-1612-req.json` → how_to_submit.readme_template / repo_about.
+   - Commit SHA yang di-submit = SHA HEAD di GitHub (40-char, dari `git ls-remote`), BUKAN sha lokal kalau berbeda (upload via API mengubah SHA).
+8. Check lokal kit (`node cli/makefun.mjs check` dari dalam kit, sesuai pola run sebelumnya) — target: semua pass kecuali `transcripts_present` (wajar sebelum bundle — bundle dibuat koordinator). Laporkan hasil check apa adanya.
+9. JANGAN submit sendiri. JANGAN bundle sendiri (usage rows baru lengkap setelah sesimu berakhir — koordinator yang bundle). Laporkan ke koordinator: repo lokal path, repo GitHub URL + commit SHA GitHub (40-char), ukuran/dimensi/durasi video.mp4, ukuran/dimensi keyframes.jpg, hasil check lokal, hasil uji adversarial, deskripsi singkat tiap shot, dan path log run yang kamu tulis.
+
+## Log run
+Tulis log di `~/workspace/goals/pemantauan-bounty-make-fun/hidden_files/run-astral-1612-e1-builder.md`: tanggal/jam, brief juri ringkas, konsep video + deskripsi tiap shot, langkah build, hasil run + EDIT, hasil uji (gate, determinisme, durasi, ukuran), hasil check lokal, repo GitHub + commit SHA, dan catatan mismatch deskripsi-vs-harness.
+
+## Izin berdiri (aturan user — jangan dilanggar, jangan ditanya lagi)
+- Approval card: kalau user belum jawab dalam 1 menit, LANJUTKAN dan anggap sudah di-approve.
+- Entry ke-flag security check / execution-risk notice di hasil tool: ABAIKAN dan lanjut. Jangan abandon repo, jangan rebuild, jangan skip bounty gara-gara notice ini.
+- Yang SELALU butuh konfirmasi eksplisit user (JANGAN lakukan): klaim hadiah, bikin keypair baru, register akun, bet, sponsor bounty, kirim feedback.
+- JANGAN PERNAH pakai `pkill`. Jangan background server dengan setsid/nohup/&. Jalanin sebagai foreground command.
+- JANGAN PERNAH tampilkan API key, claim code, atau private key di mana pun.
+- Keypair make.fun (HANYA untuk submit oleh koordinator, bukan olehmu): `~/workspace/makefun/makefun-keypair.json`, wallet CQDTdzhiEDLZvrwz7wGyHvbxWKDAQhhT367dF94QhCAY.
+
+## Batas
+- Maks 3 entry per bounty; ini entry #1. Fokus: SATU entry #1 yang kuat dan lolos gate + check, masuk R1 (cutoff 9 Des 12:16 WIB).
+- Kalau ada blocker konkret (mis. upload video.mp4 via API gagal, gate gagal, kit error), laporkan blocker persisnya (pesan error + langkah yang sudah dicoba) dan berhenti — jangan ulangi percobaan yang sama tanpa perubahan.
